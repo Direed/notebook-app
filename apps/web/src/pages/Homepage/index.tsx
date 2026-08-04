@@ -1,60 +1,206 @@
-import {startTransition, useActionState} from "react";
-import {getValuesFromFormData} from "@utils/getValuesFromFormData.ts";
-import styles from "@pages/Register/styles.module.css";
-import {Button, Flex, Heading, Image, Input, Span} from "@chakra-ui/react";
+import styles from "./styles.module.css";
 import {apiService} from "@/api/api.ts";
-import {Link} from "react-router";
+import {Children, useMemo, useState} from "react";
+import {Button, Heading, Input, Menu, useMenu} from "@chakra-ui/react";
+import { MdAddCircle, MdCancel, MdOutlineDone, MdFolder, MdNote } from "react-icons/md";
+
 
 const request = async (_, values) => {
 
     const res = await apiService('POST', 'http://localhost:3000/auth/login', values);
-
-    console.log(res);
 }
 
-const initialState = {
-    email: 'test@test.com',
-    password: '1111',
+const Entity = ({name, type, entityChildren, handleAddEntity}) => {
+    const [typeCreatingEntity, setTypeCreatingEntity] = useState<'folder' | 'file'>();
+    const [nameFile, setNameFile] = useState('');
+
+    return (
+        <div className={styles.entity}>
+            <div className={styles.entityHeading}>
+                {type === 'folder' ? <MdFolder size={25} /> : <MdNote size={25} /> }
+                <h2>{name}</h2>
+                <Menu.Root>
+                    <Menu.Trigger>
+                        <MdAddCircle size={20} />
+                    </Menu.Trigger>
+                    <Menu.Positioner>
+                        <Menu.Content>
+                            <Menu.Item value='folder' onClick={() => setTypeCreatingEntity('folder')}>
+                                Create folder
+                            </Menu.Item>
+                            <Menu.Item value='note' onClick={() => setTypeCreatingEntity('file')}>
+                                Create note
+                            </Menu.Item>
+                        </Menu.Content>
+                    </Menu.Positioner>
+                </Menu.Root>
+            </div>
+            <div className={styles.subEntities} style={{marginLeft: '20px'}}>
+                {!!entityChildren?.length && entityChildren?.map((entity, index) => {
+                    return <Entity
+                        key={index}
+                        name={entity.name}
+                        type={entity.type}
+                        entityChildren={entity.children}
+                        handleAddEntity={(name, type, parent) => handleAddEntity(name, type, parent)}
+                    />
+                })}
+                {typeCreatingEntity &&  (
+                    <div className={styles.entityInput}>
+                        <Input
+                            type="text"
+                            placeholder="Enter entity name"
+                            value={nameFile}
+                            onChange={(e) => setNameFile(e.target.value)}
+                            onKeyDown={(e) => {
+                                if(e.key === 'Enter') {
+                                    handleAddEntity(nameFile, typeCreatingEntity, name)
+                                    setTypeCreatingEntity(undefined);
+                                }
+                                if(e.key === 'Escape') {
+                                    setTypeCreatingEntity(undefined);
+                                }
+                            }}
+                        />
+                        <MdOutlineDone
+                            size={20}
+                            onClick={() => {
+                                handleAddEntity(nameFile, typeCreatingEntity, name);
+                                setTypeCreatingEntity(undefined);
+                            }}
+                        />
+                        <MdCancel size={20} onClick={() => setTypeCreatingEntity(undefined)} />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
 };
 
-export default function Login(){
-    const [form, action, isPending] = useActionState(request, initialState);
+export default function Homepage(){
+    const [structure, setStructure] = useState({
+        name: 'root',
+        type: 'folder',
+        children: [
 
-    const formAction = (formData) => {
-        console.log(formData, 'formData')
-        const values = getValuesFromFormData<typeof initialState>(formData, initialState);
+        ]
+    });
+    const [typeCreatingEntity, setTypeCreatingEntity] = useState<'folder' | 'file'>();
+    const [nameFile, setNameFile] = useState('');
 
-        startTransition(() => {
-            action({
-                ...values,
-            });
-        })
+    const handleAddEntity = (name: string, type: 'folder' | 'file', parent: string) => {
+        setStructure((prev) => ({
+            ...recursion(prev, {
+                name,
+                type,
+                children: [],
+                parent,
+            })
+        }))
     }
+
+    const recursion = (entities, entity) => {
+        if(entity?.parent === entities?.name) {
+            const res = {
+                ...entities,
+                children: entities.children?.length && entities.children.find((elem) => elem.name === entity.name) ? [...entities.children.map((item) => {
+                    if(item.name === entity.name) {
+                        return entity;
+                    }
+
+                    return item;
+                })] : [...entities.children, entity],
+            }
+
+            return res;
+        } else if(entities?.children?.length) {
+            let obj = [];
+            for (let i = 0; i < entities.children.length; i++) {
+                obj = [...obj, recursion(entities.children[i], entity)];
+            }
+
+            const res = {
+                ...entities,
+                children: [...obj],
+            };
+
+            return res;
+        } else {
+            return entities;
+        }
+    }
+
 
     return (
         <div className={styles.layout}>
-            <Image src='/notebook_logo.webp' width="50%" />
-            <Heading size="3xl">Sign in</Heading>
-            <form action={formAction} className={styles.form}>
-                <Flex w='50%' justifyContent="center">
-                    <Flex w="100%" direction="column" gap={4}>
-                        <Flex w="100%" direction="column" gap={4}>
-                            <Input type="email" placeholder="Email" name="email" />
-                            <Input type="password" placeholder="Password" name="password" />
-                        </Flex>
-                        <Span>Still not having a account? <Link className={styles.link} to="/">Sign up</Link></Span>
-                        <Button
-                            type="submit"
-                            variant="subtle"
-                            disabled={isPending}
-                        >
-                            Sign in
-                        </Button>
-                    </Flex>
-                    {isPending && <p>Loading...</p>}
+            <div className={styles.fileSystem}>
+                <Heading size='md'>File system:</Heading>
+                <div className={styles.entity}>
+                    <div className={styles.entityHeading}>
+                        {structure?.type === 'folder' ? <MdFolder size={25} /> : <MdNote size={25} /> }
+                        <h2>{structure?.name}</h2>
+                        <Menu.Root>
+                            <Menu.Trigger>
+                                <MdAddCircle size={20} />
+                            </Menu.Trigger>
+                            <Menu.Positioner>
+                                <Menu.Content>
+                                    <Menu.Item value='folder' onClick={() => setTypeCreatingEntity('folder')}>
+                                        Create folder
+                                    </Menu.Item>
+                                    <Menu.Item value='file' onClick={() => setTypeCreatingEntity('file')}>
+                                        Create note
+                                    </Menu.Item>
+                                </Menu.Content>
+                            </Menu.Positioner>
+                        </Menu.Root>
+                    </div>
 
-                </Flex>
-            </form>
+                    <div className={styles.subEntities} style={{marginLeft: '20px'}}>
+                        {
+                            !!structure?.children?.length && structure?.children?.map((entity, index) => {
+                                return <Entity
+                                    key={index}
+                                    name={entity.name}
+                                    type={entity.type}
+                                    entityChildren={entity.children}
+                                    handleAddEntity={(name, type, parent) => handleAddEntity(name, type, parent)}
+                                />
+                            })
+                        }
+                        {typeCreatingEntity &&  (
+                            <div className={styles.entityInput}>
+                                <Input
+                                    type="text"
+                                    placeholder="Enter entity name"
+                                    value={nameFile}
+                                    onChange={(e) => setNameFile(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if(e.key === 'Enter') {
+                                            handleAddEntity(nameFile, typeCreatingEntity, 'root')
+                                            setTypeCreatingEntity(undefined);
+                                        }
+                                        if(e.key === 'Escape') {
+                                            setTypeCreatingEntity(undefined);
+                                        }
+                                    }}
+                                />
+                                <MdOutlineDone
+                                    size={20}
+                                    onClick={() => {
+                                        handleAddEntity(nameFile, typeCreatingEntity, 'root');
+                                        setTypeCreatingEntity(undefined);
+                                    }}
+                                />
+                                <MdCancel size={20} onClick={() => setTypeCreatingEntity(undefined)} />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+            <div className={styles.viewer}>
+
+            </div>
         </div>
     )
 }

@@ -1,0 +1,51 @@
+.layout {
+    min-height: 100vh;
+    height: 100%;
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.fileSystem {
+    max-width: 300px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    border-right: 1px solid var(--border);
+}
+
+.entity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.entityHeading {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.subEntities {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+}
+
+.entityHeading:before {
+    content: '--';
+}
+
+.entityInput {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.viewer {
+    width: 100%;
+}
