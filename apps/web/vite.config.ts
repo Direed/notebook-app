@@ -20,4 +20,5 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  envDir: '../../'
 })

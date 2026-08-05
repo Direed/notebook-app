@@ -31,3 +31,25 @@ export const createJWTTokens = (payloadObj:  Record<string, string | number | bo
         `${headerString}.${payloadRefreshTokenString}.${Buffer.from(signatureRefreshToken, 'hex').toString('base64url')}`,
     ];
 }
+
+export const checkExpirationJWTToken = (token: string): boolean => {
+    const [_, payloadString] = token.split('.');
+
+    if(!payloadString) return false;
+
+    const payload = JSON.parse(Buffer.from(payloadString, 'base64url').toString('utf-8'));
+
+    return Date.now() <= payload.exp;
+}
+
+export const getUserJWTToken = (token: string): Record<string, string | number | boolean> => {
+    const [_, payloadString] = token.split('.');
+
+    if(!payloadString) throw new Error('Invalid token');
+
+    const payload = JSON.parse(Buffer.from(payloadString, 'base64url').toString('utf-8'));
+
+    if(!payload?.sub) throw new Error('Invalid token');
+
+    return payload;
+}
