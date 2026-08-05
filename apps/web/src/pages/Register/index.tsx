@@ -2,28 +2,25 @@ import {startTransition, useActionState} from "react";
 import {Button, Flex, Heading, Input, Image, Span} from "@chakra-ui/react";
 
 import styles from './styles.module.css';
-import {apiService} from "@/api/api.ts";
 import {getValuesFromFormData} from "@utils/getValuesFromFormData.ts";
 import {Link} from "react-router";
+import {register} from "@/api/auth.ts";
 
 const initialState = {
-    firstName: 'Anton',
-    lastName: 'Vyhrest',
-    email: 'test@test.com',
-    password: '1111',
-    phone: '+38034534565',
-    dateOfBirth: '02-01-2001',
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    phone: '',
+    dateOfBirth: '',
 };
 
 const request = async (_, values) => {
-
-    const res = await apiService('POST', 'http://localhost:3000/auth/registration', values);
-
-    console.log(res);
+    await register(values);
 }
 
 export default function Register(){
-    const [form, action, isPending] = useActionState(request, initialState);
+    const [_, action, isPending] = useActionState(request, initialState);
 
     const formAction = (formData) => {
         console.log(formData, 'formData')

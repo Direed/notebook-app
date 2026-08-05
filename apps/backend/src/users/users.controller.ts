@@ -46,7 +46,7 @@ export const usersController = {
                     "Content-Type": "application/json",
                     "Set-Cookie": [
                         `token=${token}; HttpOnly; Path=/; Max-Age=86400`,
-                        `refresh_token=${refresh_token}; HttpOnly; Path=/; Max-Age=86400`
+                        `refresh_token=${refresh_token}; HttpOnly; Path=/; Max-Age=2592000`
                     ],
                 });
                 res.end(JSON.stringify(createdUser));

@@ -2,28 +2,21 @@ import {startTransition, useActionState} from "react";
 import {getValuesFromFormData} from "@utils/getValuesFromFormData.ts";
 import styles from "@pages/Register/styles.module.css";
 import {Button, Flex, Heading, Image, Input, Span} from "@chakra-ui/react";
-import {apiService} from "@/api/api.ts";
 import {Link, useNavigate} from "react-router";
+import {login} from "@/api/auth.ts";
 
 const request = async (_, values) => {
-
-    const user = await apiService('POST', 'http://localhost:3000/auth/login', values);
-
-    console.log(user, 'res');
-
-    localStorage.setItem('user', JSON.stringify(user));
-
-    return user;
+    await login(values);
 }
 
 const initialState = {
-    email: 'test@test.com',
-    password: '1111',
+    email: '',
+    password: '',
 };
 
 export default function Login(){
     const navigate = useNavigate();
-    const [form, action, isPending] = useActionState(request, initialState);
+    const [_, action, isPending] = useActionState(request, initialState);
 
     const formAction = (formData) => {
         console.log(formData, 'formData')

@@ -6,6 +6,23 @@
     width: 100%;
 }
 
+.emptyLayout {
+    min-height: 100vh;
+    height: 100%;
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.creationLayout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
 .fileSystem {
     max-width: 300px;
     width: 100%;
