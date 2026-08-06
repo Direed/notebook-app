@@ -4,8 +4,9 @@ import styles from "@pages/Register/styles.module.css";
 import {Button, Flex, Heading, Image, Input, Span} from "@chakra-ui/react";
 import {Link, useNavigate} from "react-router";
 import {login} from "@/api/auth.ts";
+import type {ILoginForm} from "@pages/Login/types.ts";
 
-const request = async (_, values) => {
+const request = async (_, values: ILoginForm) => {
     await login(values);
 }
 
@@ -18,15 +19,13 @@ export default function Login(){
     const navigate = useNavigate();
     const [_, action, isPending] = useActionState(request, initialState);
 
-    const formAction = (formData) => {
-        console.log(formData, 'formData')
-        const values = getValuesFromFormData<typeof initialState>(formData, initialState);
+    const formAction = (formData: FormData) => {
+        const values = getValuesFromFormData<ILoginForm>(formData, initialState);
 
         startTransition(() => {
             action({
                 ...values,
             });
-
             navigate('/homepage');
         })
     }
@@ -51,8 +50,6 @@ export default function Login(){
                             Sign in
                         </Button>
                     </Flex>
-                    {isPending && <p>Loading...</p>}
-
                 </Flex>
             </form>
         </div>

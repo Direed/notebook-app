@@ -5,6 +5,7 @@ import styles from './styles.module.css';
 import {getValuesFromFormData} from "@utils/getValuesFromFormData.ts";
 import {Link} from "react-router";
 import {register} from "@/api/auth.ts";
+import type {IRegisterForm} from "@pages/Register/types.ts";
 
 const initialState = {
     firstName: '',
@@ -15,16 +16,15 @@ const initialState = {
     dateOfBirth: '',
 };
 
-const request = async (_, values) => {
+const request = async (_, values: IRegisterForm) => {
     await register(values);
 }
 
 export default function Register(){
     const [_, action, isPending] = useActionState(request, initialState);
 
-    const formAction = (formData) => {
-        console.log(formData, 'formData')
-        const values = getValuesFromFormData<typeof initialState>(formData, initialState);
+    const formAction = (formData: FormData) => {
+        const values = getValuesFromFormData<IRegisterForm>(formData, initialState);
 
         startTransition(() => {
             action({
@@ -57,8 +57,6 @@ export default function Register(){
                             Sign up
                         </Button>
                     </Flex>
-                    {isPending && <p>Loading...</p>}
-
                 </Flex>
             </form>
         </div>
