@@ -5,4 +5,7 @@ export const fileSystemsRoutes: Record<string, Record<string, (req: IncomingMess
     GET: {
         '/file-system': fileSystemsController.defaultFileSystem,
     },
+    POST: {
+        '/file-system': fileSystemsController.createFileSystem,
+    }
 };

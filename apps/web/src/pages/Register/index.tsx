@@ -1,30 +1,28 @@
-import {startTransition, useActionState} from "react";
+import {startTransition, useActionState, useEffect} from "react";
 import {Button, Flex, Heading, Input, Image, Span} from "@chakra-ui/react";
 
 import styles from './styles.module.css';
-import {getValuesFromFormData} from "@utils/getValuesFromFormData.ts";
-import {Link} from "react-router";
+import {getValuesFromFormData, RegisterFormDataSchema} from "@utils/getValuesFromFormData.ts";
+import {Link, useNavigate} from "react-router";
 import {register} from "@/api/auth.ts";
 import type {IRegisterForm} from "@pages/Register/types.ts";
+import {toaster} from "@components/ui/toaster.tsx";
 
 const initialState = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    phone: '',
-    dateOfBirth: '',
+    data: null,
+    error: null,
 };
 
 const request = async (_, values: IRegisterForm) => {
-    await register(values);
+    return await register(values);
 }
 
 export default function Register(){
-    const [_, action, isPending] = useActionState(request, initialState);
+    const navigate = useNavigate();
+    const [state, action, isPending] = useActionState(request, initialState);
 
     const formAction = (formData: FormData) => {
-        const values = getValuesFromFormData<IRegisterForm>(formData, initialState);
+        const values = getValuesFromFormData<IRegisterForm>(formData, RegisterFormDataSchema);
 
         startTransition(() => {
             action({
@@ -32,6 +30,19 @@ export default function Register(){
             });
         })
     }
+
+    useEffect(() => {
+        if(state?.data) {
+            navigate('/homepage')
+        }
+        if(state?.error) {
+            toaster.create({
+                title: state.error,
+                type: 'error',
+            })
+            state.error = null;
+        }
+    }, [state.data, state.error])
 
     return (
         <div className={styles.layout}>
@@ -53,6 +64,8 @@ export default function Register(){
                             type="submit"
                             variant="subtle"
                             disabled={isPending}
+                            loading={isPending}
+                            loadingText="Signing up..."
                         >
                             Sign up
                         </Button>

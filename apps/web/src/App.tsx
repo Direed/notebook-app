@@ -7,6 +7,7 @@ import Register from "@pages/Register";
 import Login from "@pages/Login";
 import {ChakraProvider, createSystem, defaultConfig, defineConfig} from "@chakra-ui/react";
 import Homepage from "@pages/Homepage";
+import {Toaster} from "@components/ui/toaster.tsx";
 
 const config = defineConfig({
     theme: {
@@ -59,6 +60,7 @@ function App() {
 
               <Route path="*" element={<Navigate to="/"/>} />
           </Routes>
+          <Toaster />
       </ChakraProvider>
   )
 }

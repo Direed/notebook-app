@@ -1,3 +1,17 @@
+export const LoginFormDataSchema = {
+    email: '',
+    password: '',
+}
+
+export const RegisterFormDataSchema = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    phone: '',
+    dateOfBirth: '',
+}
+
 export const getValuesFromFormData = <T>(formData: FormData, schema: T): T => {
     let values: T = {
         ...schema,

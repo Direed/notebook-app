@@ -3,8 +3,10 @@ import styles from "@pages/Homepage/styles.module.css";
 import {MdAddCircle, MdCancel, MdFolder, MdNote, MdOutlineDone} from "react-icons/md";
 import {Input, Menu} from "@chakra-ui/react";
 import type {IFileSystemEntity, IEntityComponentProps} from "@pages/Homepage/types.ts";
+import {createFile} from "@/api/files.ts";
 
-const Entity: React.FC<IEntityComponentProps> = ({name, type, entityChildren, handleAddEntity}) => {
+const Entity: React.FC<IEntityComponentProps> = ({system, name, type, entityChildren, parent_id, handleAddEntity}) => {
+    console.log(parent_id, 'parent_id')
     const [typeCreatingEntity, setTypeCreatingEntity] = useState<IFileSystemEntity["type"]>();
     const [nameFile, setNameFile] = useState<string>('');
 
@@ -13,9 +15,15 @@ const Entity: React.FC<IEntityComponentProps> = ({name, type, entityChildren, ha
         setNameFile('');
     };
 
-    const handleAddingName = () => {
+    const handleAddingName = async () => {
         if(nameFile) {
-            handleAddEntity(nameFile, typeCreatingEntity, name)
+            const createdEntity = await createFile(
+                system.id,
+                nameFile,
+                typeCreatingEntity,
+                Number(parent_id)
+            )
+            handleAddEntity(nameFile, typeCreatingEntity, name, createdEntity?.parent_id)
         }
         handleCancelAddingName();
     }
@@ -45,10 +53,12 @@ const Entity: React.FC<IEntityComponentProps> = ({name, type, entityChildren, ha
                 {!!entityChildren?.length && entityChildren?.map((entity, index) => {
                     return <Entity
                         key={`${entity.name}${index}`}
+                        system={system}
                         name={entity.name}
                         type={entity.type}
                         entityChildren={entity.children}
-                        handleAddEntity={(name, type, parent) => handleAddEntity(name, type, parent)}
+                        parent_id={entity.id}
+                        handleAddEntity={(name, type, parent, parentId) => handleAddEntity(name, type, parent, parentId)}
                     />
                 })}
                 {typeCreatingEntity &&  (

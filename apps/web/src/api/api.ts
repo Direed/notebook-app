@@ -24,12 +24,27 @@ const transformForSnakeCase = (obj) => {
     return newObj;
 };
 
-export const apiService = async (method: keyof typeof METHODS = METHODS.GET, url: string, data = undefined) => {
+export const apiService = async (
+    method: keyof typeof METHODS = METHODS.GET,
+    url: string,
+    data = undefined,
+    signal = null,
+    headers = {'Content-Type': 'application/json'}
+) => {
+    console.log(signal, 'signal')
     try {
+        let bodyPart = data;
+
+        if(data) {
+            bodyPart = headers['Content-Type'].includes('application/json') ? JSON.stringify(transformForSnakeCase(data)) : data;
+        }
+
         const response = await fetch(`${import.meta.env.VITE_API_URL}${url}`, {
             method,
             credentials: 'include',
-            body: data ? JSON.stringify(transformForSnakeCase(data)) : null,
+            headers,
+            signal: signal,
+            body: bodyPart,
         })
 
         if(String(response.status) === "401") {
@@ -41,13 +56,13 @@ export const apiService = async (method: keyof typeof METHODS = METHODS.GET, url
                 })
 
                 if(res.status !== 200) {
-                    window.history.pushState({}, '', '/login');
+                    // window.location.href = '/login';
                     return await logout();
                 } else {
                     return await apiService(method, url, data);
                 }
             } catch (error) {
-                console.log('Error of refresh token', error, error.message)
+                throw new Error('Error of refresh token')
             }
         }
 
@@ -55,6 +70,6 @@ export const apiService = async (method: keyof typeof METHODS = METHODS.GET, url
 
         return await response.json();
     } catch (error) {
-        console.log(error, 'Error of apiService');
+        throw new Error(error);
     }
 }

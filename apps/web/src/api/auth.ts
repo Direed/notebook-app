@@ -1,16 +1,34 @@
 import {apiService, METHODS} from "@/api/api.ts";
 
 export const register = async (values) => {
-    const res = await apiService(METHODS.POST, '/auth/registration', values);
-
-    console.log(res);
+    try {
+        const user = await apiService(METHODS.POST, '/auth/registration', values);
+        return {
+            data: user,
+            error: null
+        }
+    } catch (error) {
+        return {
+            data: null,
+            error: error
+        }
+    }
 }
 
 export const login = async (values) => {
-    const user = await apiService(METHODS.POST, '/auth/login', values);
-    localStorage.setItem('user', JSON.stringify(user));
-
-    return user;
+    try {
+        const user = await apiService(METHODS.POST, '/auth/login', values);
+        localStorage.setItem('user', JSON.stringify(user));
+        return {
+            data: user,
+            error: null
+        }
+    } catch (error) {
+        return {
+            data: null,
+            error: "Email or password is incorrect"
+        }
+    }
 }
 
 export const refreshToken = async () => {

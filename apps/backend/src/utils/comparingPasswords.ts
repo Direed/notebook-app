@@ -3,7 +3,9 @@ import {hashingPassword} from "./hashingPassword.ts";
 
 export const comparingPasswords = async (password: string, hashedPassword: string) => {
     const [salt, storedHash] = hashedPassword.split(':');
+    console.log(hashedPassword, 'hashedPassword')
     const newHashedPassword = await hashingPassword(password, salt);
+    console.log(newHashedPassword, 'newHashedPassword')
     const [_, newStoredHash] = newHashedPassword.split(':');
 
     if(!storedHash || !newStoredHash) {
