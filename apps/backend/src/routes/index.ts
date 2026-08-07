@@ -2,6 +2,7 @@ import type {IncomingMessage, ServerResponse} from "node:http";
 import {authRoutes} from "./auth.route.ts";
 import {refreshRoutes} from "./refresh.route.ts";
 import {fileSystemsRoutes} from "./fileSystems.route.ts";
+import {filesRoute} from "./files.route.ts";
 
 export const METHODS = {
     GET: 'GET',
@@ -43,6 +44,7 @@ const allRoutesSections = {
     authRoutes,
     refreshRoutes,
     fileSystemsRoutes,
+    filesRoute,
 };
 
 const getRoutes = (routesSections: Record<string, any>) => {

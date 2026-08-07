@@ -21,8 +21,18 @@ export const db = drizzle({
 const server = http.createServer((req, res) => {
     const { method, url, headers } = req;
     corsGuard(req, res, () => {
-        if(method && url && routes[method]?.[url]) {
-            routes[method][url](req, res);
+        if(method === 'OPTIONS') {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ message: 'OK' }));
+            return;
+        }
+
+        const urlWithoutParams = url?.split('?')[0];
+
+        if(method && urlWithoutParams && routes[method]?.[urlWithoutParams]) {
+            // const urlWithoutParams: string = url.split('?')?.[0];
+
+            routes[method][urlWithoutParams](req, res);
         } else {
             res.writeHead(404, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ message: 'Not Found' }));

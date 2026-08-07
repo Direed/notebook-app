@@ -1,5 +1,5 @@
 import {db} from "../index.ts";
-import {refreshTokensTable, usersTable} from "../db/schema.ts";
+import {fileSystemsTable, refreshTokensTable, usersTable} from "../db/schema.ts";
 import {type IInsertUserDTO, type ISelectUserDTO, userInsertModel, userSelectModel} from "./users.model.ts";
 import {hashingPassword} from "../utils/hashingPassword.ts";
 import {comparingPasswords} from "../utils/comparingPasswords.ts";
@@ -10,17 +10,13 @@ export const usersService = {
     createUser: async (data: IInsertUserDTO) => {
         try {
             const validateUser = userInsertModel(data);
-            console.log(validateUser, 'validateUser');
 
             const hashedPassword = await hashingPassword(validateUser.password);
-            console.log(hashedPassword, 'hashedPassword');
 
             const createdUser = await db.insert(usersTable).values({
                 ...validateUser,
                 password: hashedPassword,
             }).returning();
-
-            console.log(createdUser, 'createdUser');
 
             if(createdUser?.length && createdUser?.[0]?.id) {
                 const [token, refreshToken] = createJWTTokens({
@@ -29,22 +25,22 @@ export const usersService = {
                     role: 'user',
                     iat: Date.now(),
                 })
-                console.log(token, 'token');
-                console.log(refreshToken, 'refreshToken');
 
                 const createdRefreshTokenRow = await db.insert(refreshTokensTable).values({
                     user_id: createdUser[0].id,
                     token: refreshToken,
                     expires_at: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)),
                 }).returning();
-                console.log(createdRefreshTokenRow, 'createdRefreshTokenRow')
-
-                console.log(createdRefreshTokenRow, 'createdRefreshTokenRow');
 
                 if(!createdRefreshTokenRow?.[0]?.token) {
                     console.log(createdRefreshTokenRow, 'createdRefreshTokenRow');
                     throw new Error('User not created');
                 }
+
+                await db.insert(fileSystemsTable).values({
+                    user_id: createdUser[0].id,
+                    system_name: 'default',
+                });
 
                 return {
                     createdUser,
@@ -72,8 +68,11 @@ export const usersService = {
             const validateUser = userSelectModel(user);
             console.log(validateUser, 'validateUser')
 
-            const hashedPassword = await comparingPasswords(data.password, validateUser.password);
-            console.log(hashedPassword, 'hashedPassword')
+            const isValidPassword = await comparingPasswords(data.password, validateUser.password);
+
+            if(!isValidPassword) {
+                throw new Error('Wrong email or password');
+            }
 
             const { password, ...rest } = user;
             console.log(rest, 'rest')
